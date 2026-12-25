@@ -36,7 +36,6 @@ st.title("🗂️ Python File Organizer")
 st.write("Sort a folder into clean categories based on file type. Review the plan before moving anything.")
 
 folder_text = st.text_input("Folder path", placeholder="Example: C:/Users/YourName/Downloads")
-include_subfolders = st.checkbox("Include files inside subfolders", value=False)
 keep_empty = st.checkbox("Keep empty category folders", value=False)
 
 if folder_text.strip():
@@ -45,11 +44,8 @@ if folder_text.strip():
         st.error("That folder does not exist. Check the path and try again.")
     else:
         try:
-            iterator = root.rglob("*") if include_subfolders else root.iterdir()
-            candidates = [p for p in iterator if p.is_file()]
-            # Never re-organize files already inside one of our category folders.
-            files = [p for p in candidates if p.parent == root or p.parent.name not in set(CATEGORIES) | {"Others"}]
-            plans = [(p, category_for(p)) for p in files if p.parent == root]
+            candidates = [p for p in root.iterdir() if p.is_file()]
+            plans = [(p, category_for(p)) for p in candidates]
             counts = {}
             for _, category in plans:
                 counts[category] = counts.get(category, 0) + 1
